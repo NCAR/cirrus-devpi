@@ -43,7 +43,7 @@ devpi:
       kind: SecretStore
       name: user-ro
     refreshInterval: 1h
-    remoteKey: kv/team-cirrus/devpi
+    remoteKey: /team-cirrus/devpi
     remoteProperty: root_password
 
 # Persistence: a PVC keeps the devpi server dir intact across restarts.
