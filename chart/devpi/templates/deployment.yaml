@@ -52,7 +52,7 @@ spec:
           {{- end }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          {{- if or .Values.devpi.existingSecret .Values.devpi.rootPassword }}
+          {{- if or .Values.devpi.existingSecret .Values.devpi.rootPassword .Values.devpi.externalSecret.create }}
           env:
             {{- if .Values.devpi.existingSecret }}
             - name: DEVPI_ROOT_PASSWORD

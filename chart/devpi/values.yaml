@@ -33,6 +33,18 @@ devpi:
   # Use an existing secret instead of creating one. The secret must contain
   # the password under the key `root-password`.
   existingSecret: ""
+  # Synchronize the root password from an external secret store (External
+  # Secrets Operator) instead of defining it inline. The synced secret is
+  # named after the release (devpi.fullname) and the Deployment picks it up
+  # automatically.
+  externalSecret:
+    create: true
+    secretStore:
+      kind: SecretStore
+      name: user-ro
+    refreshInterval: 1h
+    remoteKey: kv/team-cirrus/devpi
+    remoteProperty: root_password
 
 # Persistence: a PVC keeps the devpi server dir intact across restarts.
 persistence:

@@ -59,6 +59,11 @@ helm install devpi ./chart/devpi \
 | `persistence.size` | `5Gi` | PVC size |
 | `devpi.rootPassword` | `""` | Initial `root` password (first start only) |
 | `devpi.existingSecret` | `""` | Existing secret with `root-password` key |
+| `devpi.externalSecret.create` | `false` | Sync the root password via External Secrets Operator |
+| `devpi.externalSecret.secretStore` | `SecretStore/user-ro` | SecretStore reference for the ExternalSecret |
+| `devpi.externalSecret.refreshInterval` | `1h` | Sync interval for the ExternalSecret |
+| `devpi.externalSecret.remoteKey` | `kv/team-cirrus/devpi` | Secret path in the external store |
+| `devpi.externalSecret.remoteProperty` | `root_password` | Key of the password within the remote secret |
 | `devpi.extraArgs` | `[]` | Extra `devpi-server` flags |
 | `service.type` | `ClusterIP` | Service type |
 
@@ -69,6 +74,17 @@ helm install devpi ./chart/devpi \
   cleanly during rollouts.
 - The root password only takes effect on the **first** start, when
   `devpi-init` bootstraps `/data`.
+- To source the root password from an external secret store (e.g. Vault via
+  the External Secrets Operator), enable the ExternalSecret:
+
+  ```sh
+  helm install devpi ./chart/devpi --set devpi.externalSecret.create=true
+  ```
+
+  This creates an `ExternalSecret` that pulls the password from
+  `kv/team-cirrus/devpi` (key `root_password`) using the namespaced
+  SecretStore `user-ro`, and projects it as a `root-password` key on a
+  secret named after the release, which the Deployment consumes.
 - Data survives restarts via the PVC; set `persistence.storageClass` to a
   StorageClass backed by a CSI driver with a Reclaim/Bind policy that suits
   your environment.
